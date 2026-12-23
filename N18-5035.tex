@@ -1,0 +1,191 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1in]{geometry}
+\usepackage{amsmath,amssymb,xcolor,booktabs,hyperref}
+\definecolor{ink}{HTML}{152938}
+\definecolor{accent}{HTML}{006A68}
+\definecolor{shade}{HTML}{E5F3F0}
+\definecolor{slate}{HTML}{405A68}
+\definecolor{rulegrey}{HTML}{A5BFBC}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+  pdfauthor={Brett Kuprel},pdftitle={One bit for partially entangled qubit pairs from p = 0.5035}}
+\linespread{1.05}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\fontsize{20}{24}\selectfont #1\par}}
+\newcounter{topic}
+\newcommand{\heading}[1]{\par\vspace{7pt}\refstepcounter{topic}{\large\sffamily\bfseries\color{accent}\thetopic\enspace #1}\par\nobreak}
+\newcommand{\lead}[1]{{\sffamily\bfseries\color{accent}#1}}
+\newcommand{\slab}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\colorbox{shade}{\parbox{\dimexpr\linewidth-20pt}{#1}}\endgroup\par}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\proofs}[1]{\par\vspace{2pt}{\color{rulegrey}\hrule height .5pt}\vspace{3pt}%
+  {\footnotesize\color{slate}\raggedright\lead{Lean}\enspace #1\par}\vspace{2pt}}
+\newcommand{\pin}{648ecc667da8aaae1859d1ee0af178e93e9a289e}
+\newcommand{\src}[3]{\href{https://github.com/Kuprel/oqm-n18-computational/blob/\pin/#1.lean\#L#2}{\lean{#3}}}
+\newcommand{\pp}[1]{\left[#1\right]_+}
+\newcommand{\sgn}{\operatorname{sgn}}
+\begin{document}
+\color{ink}
+\titleline{One bit for partially entangled qubit pairs}
+{\sffamily\bfseries\fontsize{14}{18}\selectfont Exact simulation of projective measurements from \(p=0.5035\) to \(p=1\)\par}
+{\sffamily\color{accent}\textbf{Brett Kuprel}\quad$\cdot$\quad
+\href{https://openquantumproblems.com/p/N18}{Open Quantum Problems N18}\quad$\cdot$\quad 23 December 2026\par}
+
+Two parties hold the pure state
+\[
+  |\psi_p\rangle=\sqrt p\,|00\rangle+\sqrt{1-p}\,|11\rangle ,\qquad 1/2\le p\le1 ,
+\]
+and each makes a local projective measurement with finitely many outcomes. Can shared randomness and one classical bit from Alice to Bob reproduce the joint outcome probabilities exactly? Toner and Bacon \cite{TB} proved that it can at \(p=1/2\). Renner and Quintino \cite{RQ} gave a one-bit protocol for \(p\) above about \(0.834\). Our earlier note \cite{K} reached \(3/5\le p<1\).
+
+\slab{\lead{Theorem.} For every \(p\) with \(0.5035\le p\le1\), one bit suffices. For each such \(p\) there is a single probability law for the shared seed, and a single protocol, that reproduce the Born probabilities of every pair of local projective measurements with finitely many outcomes.}
+
+Explicitly, for settings \(P=(P_i)\) and \(R=(R_j)\), Alice computes an outcome \(A(\omega,P)\) and a bit \(M(\omega,P)\) from the seed \(\omega\), Bob computes \(B(\omega,M,R)\), and
+\[
+ \Pr\{A(\omega,P)=i,\ B(\omega,M(\omega,P),R)=j\}=\langle\psi_p|P_i\otimes R_j|\psi_p\rangle . \tag{1}
+\]
+For fixed settings the functions are measurable in \(\omega\). Existence uses compactness, so the proof does not give a sampler for the law. \lead{The interval \(1/2<p<0.5035\) stays open.}
+
+\slab{\lead{What the proof trusts.} The theorem is proved in Lean 4 with Mathlib. For \(p\ge0.59\) it rests on Lean's kernel and three standard axioms alone. Below \(0.59\) it also uses 16,331 finite computations run by \lean{native_decide}, which trusts Lean's compiler and here also GCC. Section \ref{trust} says what was checked, how, and what was not.}
+
+\proofs{\src{N18Main}{17}{one_bit_from_5035} is the theorem.
+\src{N18/Projective}{32}{ProjectiveOneBit} states (1) with its quantifiers.
+\src{N18Main}{27}{question_iff_below_5035} says that N18 is now equivalent to its restriction to \(1/2<p<0.5035\).}
+
+\heading{One argument for the whole range}
+Put \(c=2p-1\), \(s=\sqrt{1-c^2}\), \(D=\operatorname{diag}(s,-s,1)\), and let \(e\) be the north pole. For spin measurements along unit vectors \(u,v\) and outcomes \(\alpha,\beta=\pm1\), (1) asks for
+\[
+ \tfrac14\bigl(1+\alpha c\,u_z+\beta c\,v_z+\alpha\beta\,Du\cdot v\bigr). \tag{2}
+\]
+Equivalently, Alice's outcome has probability \(\pi_\alpha=(1+\alpha c u_z)/2\), and given \(\alpha\), Bob's answer to \(v\) has mean \(w_\alpha\cdot v\) for the unit vector \(w_\alpha=(ce+\alpha Du)/(1+\alpha cu_z)\). Every projective measurement on a qubit is a relabelled spin measurement or trivial, so (2) is enough.
+
+A \emph{table} is a rule that gives Bob's answer for every direction \(v\). The seed offers two tables drawn from a fixed law \(J\), and Alice's bit tells Bob which one to use. Suppose that for each \(u\) there is a joint law of a table and an outcome \(\alpha\) that reproduces (2), and let \(m_u\) be its law of the table alone. Alice can choose between the two offers so that the chosen table and her outcome have this law, provided that
+\[
+   J(A\times A)\le m_u(A)\qquad\text{for every measurable set \(A\) of tables and every \(u\).} \tag{3}
+\]
+The left side is the probability that both offers lie in \(A\), so (3) is clearly necessary. For finitely many settings it is sufficient by Hall's condition for flows. Separation of a finite convex hull, followed by compactness over all finite lists of tests, then gives one law for all settings \cite{K}. \textbf{Everything below is about finding \(J\) and proving (3).}
+
+\proofs{\src{N18/Radial/LabelLaw}{27}{LabelLaw.Hall} is (3).
+\src{N18/Projective}{67}{all_projective} passes from spin to all projective settings.}
+
+\heading{The constructions}
+Different ranges of \(p\) use different tables and different laws \(J\). The last column counts the native computations that each range adds to the ones below it in the list. The total is 16,331.
+
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Range of \(p\) & Tables offered to Bob & Native checks\\
+\midrule
+\([0.5035,\,0.53]\) & Two reply shapes, Sections \ref{shapes}--\ref{small} & 13,725\\
+\([0.53,\,0.535]\) & Two reply shapes, a second pair law & 1,701\\
+\([0.535,\,0.57]\) & Signs and majorities of three signs, Section \ref{maj} & 815\\
+\([0.57,\,0.59]\) & Signs, pair law with two harmonics & 90\\
+\([0.59,\,0.60]\) & Signs, mixture of three product laws & 0\\
+\([0.60,\,1)\) & Signs, coupled or independent offers \cite{K} & 0\\
+\(p=1\) & Product state & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A sign table answers \(\sgn(\lambda\cdot v)\) for a random unit vector \(\lambda\). Sign tables alone carry the argument down to \(0.57\). Below that we enlarge the set of tables.
+
+\proofs{\src{N18/Radial/ChartOuterHigh}{7}{fifty_three_hundredths_projective} joins everything from \(0.53\) up.
+\src{N18/Majority/Result535}{13}{one_hundred_seven_two_hundredths_projective},
+\src{N18/Harmonic/Result}{33}{fifty_seven_hundredths_projective},
+\src{N18/Triple/Result}{52}{fifty_nine_hundredths_projective} and
+\src{N18/Coupled/Result}{33}{three_fifths_projective} are the lower ends of its parts.}
+
+\heading{Majorities of three signs}\label{maj}
+Let \(S_1,S_2,S_3\) be sign tables with three different axes, let \(B_0\) be the majority of the three, and let \(B_i\) be the majority after reversing \(S_i\). At every \(v\), for \(\{i,j,k\}=\{1,2,3\}\),
+\[
+   B_0+B_i=S_j+S_k. \tag{4}
+\]
+If \(S_j=S_k\), both majorities agree with them, and otherwise the two majorities are opposite. So when \(S_j\) and \(S_k\) carry equal probability for the same outcome of Alice, she may move that probability to \(B_0\) and \(B_i\). Bob's mean is unchanged by (4), and for a binary answer the mean and the total fix the joint probabilities. This freedom spreads \(m_u\) over more tables and makes (3) easier to satisfy. The amounts moved may depend on \(u\), but \(J\) may not.
+
+\proofs{\src{N18/Majority/Conclusion}{22}{Spans.above} turns certified ranges of \(c\) into the theorem for \([0.535,1)\).}
+
+\heading{Two reply shapes near \texorpdfstring{\(p=1/2\)}{p=1/2}}\label{shapes}
+For \(p\le0.535\) Bob uses one unit vector \(\lambda\) and one of two odd functions,
+\[
+ S(x)=\sgn x,\qquad B(x)=\sgn\bigl(x\,(x^2-\tfrac14)(x^2-\tfrac{1369}{1600})\bigr),
+\]
+so the second shape changes sign at \(0,\pm\frac12,\pm\frac{37}{40}\). A table answers \(\pm S(\lambda\cdot v)\) or \(\pm B(\lambda\cdot v)\). We take \(\lambda\) in the northern hemisphere and use the sign to cover the southern one. This gives four types of table, \(S,-S,B,-B\), each with its own copy of the uniform probability on the hemisphere.
+
+\textbf{Preparing a mean.} Choose an odd polynomial \(K\) and an even polynomial \(L\). For unit vectors \(w,\lambda\) write \(x=w\cdot\lambda\), \(z=\lambda_z\), \(\tau=w_z\) and
+\[
+ F_w=K(x)+zL(x),\qquad G_w=R(x)-\tau U(x)-(z-\tau x)V(x),
+\]
+where \(R,U,V\) are determined by \(K\) and \(L\) through a diagonal map on Legendre polynomials that converts averages against \(B\) into averages against \(S\). With \(\lambda\) uniform on the sphere this gives, for all unit \(v\),
+\[
+ \int \bigl(2F_w\,B(\lambda\cdot v)+2G_w\,S(\lambda\cdot v)\bigr)\,d\lambda=w\cdot v . \tag{5}
+\]
+The polynomials are chosen so that \(F_w\) has the sign of \(B(w\cdot\lambda)\) and \(G_w\) the sign of \(S(w\cdot\lambda)\). At \(v=w\), (5) then says that \(2|F_w|+2|G_w|\) has integral one. It is a probability density on tables whose mean answer to \(v\) is \(w\cdot v\).
+
+\textbf{Alice's demand.} We use one such preparation designed for \(p=1/2\) and one for \(p=0.53\). With \(t=(2p-1)/0.06\) and \(\pi^{(q)}_\alpha=(1+\alpha(2q-1)u_z)/2\), put
+\[
+ f_\alpha=(1-t)\,\pi^{(0.5)}_\alpha\,(2F_{w_\alpha},2G_{w_\alpha})^{\text{first}}
+          +t\,\pi^{(0.53)}_\alpha\,(2F_{w_\alpha},2G_{w_\alpha})^{\text{second}} .
+\]
+Both parts use the true direction \(w_\alpha\) at \(p\), and the weights add up to \(\pi_\alpha\), so \(f_\alpha\) reproduces (2) exactly. On the type with sign \(\pm\) the density for outcome \(\alpha\) is \(\pp{\pm f_\alpha}\). Summing over \(\alpha\) gives the density \(d_u\) of \(m_u\). When \(|u_z|\ge0.99\) the first preparation uses its own pair of polynomials. This is allowed because only \(J\) must be independent of Alice's setting.
+
+\textbf{The offers.} The first offer always has type \(S\). The second can have any type. Their joint density is a finite sum of terms
+\[
+ h(z)\,h'(z')\bigl(A(1+\cos\theta)+B(1-\cos\theta)+C\,(1-(1+\kappa)\cos2\theta+\kappa\cos4\theta)\bigr) \tag{6}
+\]
+with \(A,B,C\ge0\) rational, where \(z,z'\) are the heights of the two axes, \(\theta\) is their relative longitude, and \(h,h'\) are piecewise linear hats. There is one such law for \(p=1/2\), with \(\kappa=\frac14\), and one for \(p=0.53\), with \(\kappa=0\). At intermediate \(p\) we take \(J_p=(1-t)J_{1/2}+t\,J_{0.53}\). On \([0.53,0.535]\) the same scheme blends \(J_{1/2}\) with a law designed for \(p=0.535\).
+
+\proofs{\src{N18/Radial/ResponseShape}{16}{roots} and \src{N18/Radial/RingWeight}{10}{reply} define \(B\).
+\src{N18/Radial/CapPreparation}{30}{cap_moment} is (5).
+\src{N18/Radial/PurePreparation}{42}{mixedPrep} is \(f_\alpha\).
+\src{N18/Radial/PairData}{29}{lowPairs} and \src{N18/Radial/PairData}{186}{highPairs} hold the coefficients of (6).
+\src{N18/Radial/ModelCriterion}{69}{criterion} states what is left to prove.}
+
+\heading{Reducing the cut inequality}\label{cuts}
+Condition (3) involves every measurable set \(A\) and every direction \(u\). Four steps reduce it.
+
+\textbf{Symmetry.} \(J_p\) is invariant under rotations about the polar axis and under reflection, and \(d_u\) moves with \(u\). So we may take \(u=(\sqrt{1-T^2},0,T)\) with \(0\le T\le1\). We call \(T\) the tilt.
+
+\textbf{Only the northern part matters.} Let \(E\) be the part of \(A\) of type \(S\). The first offer has type \(S\), so for fixed \(E\) the difference \(J_p(A\times A)-m_u(A)\) is linear in the rest of \(A\), and the worst choice of the rest is explicit.
+
+\textbf{Worst sets are level sets.} The kernel (6) has finite rank: nine heights times \(1,\cos k\theta,\sin k\theta\) for \(k=1,2,4\), which is 63 functions. Hence it suffices to test sets \(E\) on which \(d_u\) lies below a combination of these 63 functions. By reflection we may also take \(E\) symmetric.
+
+\textbf{Size.} Measure \(E\) by \(q(E)=\int_E\min(1,z/0.095)/0.9525\), so that the whole hemisphere has \(q=1\). For \(q(E)\ge0.0135\), finite grids in tilt, bias and size prove (3) for \textbf{every} \(1/2\le p\le0.53\). Small sets, with \(q(E)\le0.0135\), are the only reason the theorem stops at \(0.5035\).
+
+\proofs{\src{N18/Radial/ThresholdTest}{40}{threshold_test} and \src{N18/Radial/LongitudeTest}{20}{tested_iff} give the reductions.
+\src{N18/Radial/SizeCriterion}{33}{by_size} splits by size.
+\src{N18/Radial/ChartAdaptiveAllPrices}{24}{innerLarge} is the result for large sets.}
+
+\heading{Small sets}\label{small}
+\textbf{A violation implies a self-consistent one.} Use 132 nonnegative test functions \(g_i\) on tables, namely 22 height hats, counted separately for each type, times the six factors \(\frac12(1\pm\cos\theta)\,b(\cos2\theta)\) with \(b\) a quadratic Bernstein polynomial. They bound the symmetrized pair density by \(\sum_{ij}K_{ij}\,g_i(x)\,g_j(y)\) with \(K\) symmetric and nonnegative. Suppose (3) fails for a set whose northern part is small. Repeatedly discarding the tables that cost more than they contribute leaves a set \(A\), still with small northern part, such that
+\[
+ 2\int_A d_u<\sum_{ij}K_{ij}M_iM_j,\qquad
+ d_u(x)\le\sum_{ij}K_{ij}M_j\,g_i(x)\ \text{ on }A,\qquad M_i=\int_A g_i . \tag{7}
+\]
+
+\textbf{Excluding it.} The size bound gives first upper bounds for the masses \(M_i\). By the second part of (7), \(A\) lies where \(d_u\) is below the price these bounds allow. Integrating \(g_i\) over that region gives new upper bounds for \(M_i\), and we repeat. Once the bounds are small enough, one can write \(\sum_{ij}K_{ij}M_iM_j\le2\sum_i v_iM_i\) with \(\sum_i v_i\,g_i\le d_u\) everywhere. Integrating over \(A\) contradicts the first part of (7).
+
+\textbf{Boxes.} Each computation does this at once for a whole box of parameters, a range of tilts times a range of \(c\), with every rounding directed outward. For \(0.5035\le p\le0.53\) we need \(T\in[0,1]\) and \(c\in[0.007,0.06]\). \textbf{This rectangle is covered by 7,375 boxes}, each a separate Lean theorem. The slowest boxes have tilts near \(T\approx0.94\). As \(c\) decreases the boxes have to become smaller. More than 6,000 of them lie below \(p=0.508\), and the smallest are only \(2\times10^{-6}\) wide. The endpoint \(0.5035\) is where our computation stands today, not a barrier that we know of. Many boxes with smaller \(c\) are proved too, but they do not yet cover a longer range of \(p\), and we do not claim that (3) holds there.
+
+\proofs{\src{N18/Radial/ChartTinyReduction}{57}{Obstruction} is (7) and \src{N18/Radial/ChartTinyReduction}{86}{by_trim_inner} derives it.
+\src{N18/Radial/ChartLatitudeMeridianStop}{19}{stop} is the contradiction in one family of boxes.
+\src{N18/Radial/ChartLatitudeDawn}{12}{Dawn.Done} states what a box proves.
+\src{N18/Radial/ChartLatitudeDescentC}{1228}{cover} assembles the boxes with \(p\ge0.508\), and \src{N18/Radial/ChartLatitudeDescentGEnd}{7}{simulated} is the result of all 7,375.}
+
+\heading{What was checked, and what was not}\label{trust}
+\textbf{The statement.} The main theorem depends on \lean{propext}, \lean{Classical.choice}, \lean{Quot.sound} and 16,331 axioms that \lean{native_decide} creates, one for each computation. An audit lists every axiom and fails on any other kind. The sources contain no \lean{sorry}, no added axioms, and no compiler overrides such as \lean{implemented_by} or \lean{extern}.
+
+\textbf{The kernel.} After the build, Lean's kernel checked the stored proofs of all 19,384 project modules again: 17,988 in one run, 1,394 in an earlier run, and the last two, including the main theorem, on their own. It accepted every declaration. These runs take the results of \lean{native_decide} as axioms.
+
+\textbf{The computations.} Each \lean{native_decide} step ran when Lean 4.33.0 built its module. For speed, the checking programs were precompiled: Lean generated C code from the same sources, and GCC compiled it with optimization. A kernel replay treats the results as axioms and does not repeat them, so an error in Lean's compiler or runtime, or in GCC, could in principle affect the range below \(0.59\). Only the generated tables are untrusted input: the checking programs are proved correct in Lean, and a bad table makes a check fail. The proof was built over several days in many steps. \textbf{The published package has not yet been rebuilt from scratch in one run}, and nobody outside the project has reviewed it.
+
+\textbf{Size.} The theorem imports 19,383 project modules, about 2.2 GB of Lean source, nearly all of it generated tables, and 870 of them read 989 text files with another 0.8 GB of numbers. The repository holds the readable modules. The generated ones and the text files are in \href{https://github.com/Kuprel/oqm-n18-computational/releases/tag/n18-5035}{one archive} of 1.7 GB, and the repository lists the SHA-256 of every file. A short Python script there checks all of this and confirms that the 7,375 boxes cover the rectangle. It does not run Lean.
+
+\heading{Use of AI}
+Brett Kuprel directed the work. OpenAI Codex and Anthropic's Claude searched the literature, developed the arguments and certificates, wrote the Lean proofs and checking programs, and ran the checks. Claude wrote this note.
+
+\renewcommand{\refname}{\normalfont\large\sffamily\bfseries\color{accent}References}
+\begin{thebibliography}{9}\small
+\bibitem{TB} B. F. Toner and D. Bacon, \emph{Communication cost of simulating Bell correlations}, \href{https://doi.org/10.1103/PhysRevLett.91.187904}{Phys. Rev. Lett. 91, 187904 (2003)}.
+\bibitem{RQ} M. J. Renner and M. T. Quintino, \emph{The minimal communication cost for simulating entangled qubits}, \href{https://doi.org/10.22331/q-2023-10-24-1149}{Quantum 7, 1149 (2023)}.
+\bibitem{K} B. Kuprel, \emph{One bit for partially entangled qubit pairs}, 2026, \href{https://github.com/Kuprel/oqm-n18/blob/main/output/pdf/N18.pdf}{github.com/Kuprel/oqm-n18}, \href{https://github.com/jpbruneton/open_quantum_problems/issues/163}{submission 163}.
+\end{thebibliography}
+\end{document}

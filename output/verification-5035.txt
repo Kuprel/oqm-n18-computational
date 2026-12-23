@@ -1,0 +1,57 @@
+N18 verification record for 5035/10000 <= p <= 1
+23 December 2026
+Lean and Mathlib v4.33.0
+
+AXIOM AUDIT (AuditMain.lean)
+@N18.one_bit_from_5035 : ∀ {p : ℝ}, 5035 / 10000 ≤ p → p ≤ 1 → N18.Quantum.ProjectiveOneBit p
+N18.question_iff_below_5035 : N18.Question ↔ ∀ (p : ℝ), 1 / 2 < p → p < 5035 / 10000 → N18.OneBit p
+def N18.Quantum.ProjectiveOneBit : ℝ → Prop :=
+fun p =>
+  ∃ Ω x μ,
+    ∃ (_ : MeasureTheory.IsProbabilityMeasure μ),
+      ∃ F,
+        (∀ (P : N18.Quantum.Setting) (i : P.Label), MeasurableSet {ω | F.alice ω P = i}) ∧
+          (∀ (P : N18.Quantum.Setting), Measurable fun ω => F.message ω P) ∧
+            (∀ (m : Bool) (R : N18.Quantum.Setting) (j : R.Label), MeasurableSet {ω | F.bob ω m R = j}) ∧
+              ∀ (P R : N18.Quantum.Setting) (i : P.Label) (j : R.Label),
+                μ.real {ω | F.alice ω P = i ∧ F.bob ω (F.message ω P) R = j} =
+                  N18.Quantum.joint p (P.operator i) (R.operator j)
+def N18.Question : Prop :=
+∀ (p : ℝ), 1 / 2 < p → p < 1 → N18.OneBit p
+N18.one_bit_from_5035: 3 standard axioms, 16331 native_decide checks, no others
+N18.question_iff_below_5035: 3 standard axioms, 16331 native_decide checks, no others
+N18.not_question_iff_5035_witness: 3 standard axioms, 16331 native_decide checks, no others
+N18.fifty_seven_hundredths_projective: 3 standard axioms, 90 native_decide checks, no others
+N18.fifty_nine_hundredths_projective: 3 standard axioms, 0 native_decide checks, no others
+N18.three_fifths_projective: 3 standard axioms, 0 native_decide checks, no others
+
+KERNEL REPLAY
+Each run rebuilt the environment in Lean's kernel from the stored declarations of the modules listed
+in it. Compiler helpers marked unsafe or partial, on which no theorem can depend, are the ones excluded.
+The native_decide results enter as axioms. No compiled module is newer than the replay that covers it.
+
+  17,988 modules  Kernel replay passed for 17988 project modules, 137044 declarations, 520 excluded.
+   1,394 modules  covered by an earlier run: Kernel replay passed for 12820 project modules, 127984 declarations, 550 excluded.
+       2 modules  replayed directly: N18.Radial.ChartLatitudeDescentGEnd (1 declaration), N18Main (8 declarations)
+  19,384 modules in all, with every declaration accepted.
+As a control, the same program was given a wrong statement of the main theorem, and the kernel refused it.
+
+SOURCES AND COMPILED FILES
+The proof was built in many steps over several days, so we checked that the published sources are the ones
+that were compiled. For the 19,383 modules below N18Main:
+
+  18,436  a record made at the build has the SHA-256 of both the source and the compiled copy
+     544  recompiled from the published source, with the same declarations as the copy in use
+     403  a record made at the build has the SHA-256 of the source only
+       0  no record
+
+The 989 text files read by 870 modules equal, byte for byte, the text stored in the compiled modules.
+
+STATIC CHECK (python3 -B check_5035.py --data .)
+19384 of 19384 files read and matched
+989 of 989 input files read and matched
+7375 boxes cover tilts [0, 1] and c in [0.007, 0.06]
+PASSED
+
+NOT DONE
+A rebuild of the whole package from scratch in one run, and any review by someone outside the project.
