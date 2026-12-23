@@ -4,9 +4,9 @@
 
 **Partial progress on N18.** For every **0.5035 ≤ p ≤ 1**, shared randomness and at most one bit from Alice to Bob reproduce exactly the joint outcomes of all local projective measurements with finitely many outcomes on
 
-$$
+```math
 |\psi_p\rangle=\sqrt p\,|00\rangle+\sqrt{1-p}\,|11\rangle .
-$$
+```
 
 **The interval 1/2 < p < 0.5035 is still open.** This extends our [earlier result for 3/5 ≤ p < 1](https://github.com/jpbruneton/open_quantum_problems/issues/163).
 
