@@ -1,0 +1,26 @@
+import N18.Radial.ChartMidDispatchSpurBluff
+
+namespace N18.Interpolation.LabelLaw.Ball
+open N18.Radial N18.Frames MeasureTheory Set
+open scoped RealInnerProductSpace InnerProductSpace
+noncomputable section
+
+namespace Chart.First.Inland.ChartMidDispatchSpurBluffRidge
+open Mesh
+
+
+set_option maxRecDepth 16384
+set_option maxHeartbeats 3000000
+
+def block : Chart.Series.Block :=
+  ⟨1026,1539,5108,5162,false,54,515,[1539],[5162]⟩
+
+theorem accepted : Bluff.trellised
+  ⟨⟨⟨5000000000,11⟩,⟨5000000000,11⟩,⟨5000000000,11⟩,⟨5000000000,11⟩⟩,2,100⟩ block 4200 5600 11 250 2 13 = true := by
+  native_decide
+
+theorem done : Area.Done 1026 1539 5108 5162 := Bluff.lift accepted
+
+end Chart.First.Inland.ChartMidDispatchSpurBluffRidge
+end
+end N18.Interpolation.LabelLaw.Ball

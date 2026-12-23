@@ -1,0 +1,91 @@
+import N18.Radial.ChartTinyArchFundRows
+
+namespace N18.Interpolation.LabelLaw.Ball
+open N18.Radial N18.Frames MeasureTheory Set
+open scoped RealInnerProductSpace InnerProductSpace
+noncomputable section
+
+namespace Chart.Tiny
+open Bank Mesh Phase Schur N18.Interpolation.LabelLaw.Ball.Offers
+
+
+namespace Arch
+open Pole N18.Radial.TinyNative.Delta
+
+
+namespace UpfrontCheck
+open Quick
+
+def chosen (x : TinyNative.Delta.Directed.Wind) (a : Values) (j n : ℕ) (q : Prism.Profile) :=
+  let d := x.desk
+  let ts := Quick.precompute d
+  let p := (Glint.prepay x ts).funded (contract d.kernel a)
+  let vs := Lumen.stock d p ts
+  let y := Upfront.late (contract d.kernel a)
+  let ys := Sail.trim y ((Incremental.retainedClips d j vs).map Clip.decode)
+  let w := Sail.steps d.kernel a ys n q.warm
+  let js := Ticks.arrange ys w
+  let f := Cached.balances js a
+  let r := Cached.quotes f
+  Prism.diagonal d.kernel w r q.base
+
+theorem check_sound {x : TinyNative.Delta.Directed.Wind} {a : Values} {j n : ℕ}
+    {qs : List Prism.Profile} (h : Upfront.check x a j n qs = true) :
+    ∃ q : Prism.Profile, ∃ b, Light.fundCheck x a j n q.warm b q.pieces = true := by
+  simp only [Upfront.check,Bool.and_eq_true,List.any_eq_true] at h
+  obtain ⟨⟨h,r⟩,q,_,e⟩ := h
+  refine ⟨q,chosen x a j n q,?_⟩
+  simp only [Light.fundCheck,Upfront.fastValid,Midpoint.Fast.ready,Bool.and_eq_true,chosen]
+  simp only [Prism.test,Bool.and_eq_true] at e
+  exact ⟨h,r,e⟩
+
+end UpfrontCheck
+
+namespace Belt
+variable (C : Belt) (credit : Values) (qs : List Prism.Profile)
+
+def fundChecks (b : ℚ) (x : Directed.Wind) : ℚ → List RunRow → Bool
+  | a,[] => decide (b ≤ a)
+  | a,s::ss =>
+    let y := x.withRow (C.slab a s.stop).baseFrame (corridors s.path)
+    (usable s.path && Upfront.check y credit s.steps s.turns qs) && fundChecks b x s.stop ss
+
+def fundRows (a b : ℚ) (ss : List RunRow) := C.fundChecks credit qs b C.vaneProto a ss
+
+theorem fund_hit {a b : ℚ} {ss : List RunRow} (h : C.fundRows credit qs a b ss = true)
+    {x : ℝ} (hx : x ∈ Ioc (a:ℝ) b) :
+    ∃ t s b ps, C.fundRow credit b ps t s = true ∧ x ∈ Icc (t:ℝ) s.stop := by
+  induction ss generalizing a with
+  | nil =>
+    have h' : b ≤ a := of_decide_eq_true h
+    exact (hx.1.not_ge (hx.2.trans (Rat.cast_le.mpr h'))).elim
+  | cons s ss ih =>
+    change ((usable s.path && Upfront.check (C.windAt a s) credit s.steps s.turns qs) && C.fundRows credit qs s.stop b ss) = true at h
+    obtain ⟨v,g⟩ := (Bool.and_eq_true ..).mp h
+    rcases le_or_gt x (s.stop:ℝ) with e|e
+    · obtain ⟨u,d⟩ := (Bool.and_eq_true ..).mp v
+      obtain ⟨q,b,g⟩ := UpfrontCheck.check_sound d
+      exact ⟨a,{ s with warm := q.warm },b,q.pieces,(Bool.and_eq_true ..).mpr ⟨u,g⟩,hx.1.le,e⟩
+    exact ih g ⟨e,hx.2⟩
+
+end Belt
+
+theorem Belt.fundRows_secured {C : Belt} {credit : Values} {qs : List Prism.Profile} {a b : ℚ} {ss : List RunRow} (h : C.fundRows credit qs a b ss = true) :
+    Secured C.pole C.l C.u a b := by
+  intro p t hp hq ht hc hd hi E he
+  obtain ⟨l,s,b',ps,hv,hx⟩ := C.fund_hit credit qs h hd
+  rw [Belt.fundRow_eq] at hv
+  refine Range.fund_paid hp hq ht hv hc ?_ hi he
+  simp only [Belt.slab,tiltAt,Rat.cast_sub,Rat.cast_div,Rat.cast_one,Rat.cast_ofNat]
+  unfold depth at hx
+  constructor <;> linarith only [hx.1,hx.2]
+
+
+
+
+end Arch
+
+
+end Chart.Tiny
+end
+end N18.Interpolation.LabelLaw.Ball

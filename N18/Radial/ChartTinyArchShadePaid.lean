@@ -1,0 +1,79 @@
+import N18.Radial.ChartTinyArchShadeVerify
+
+namespace N18.Interpolation.LabelLaw.Ball
+open N18.Radial N18.Frames MeasureTheory Set
+open scoped RealInnerProductSpace InnerProductSpace
+noncomputable section
+
+namespace Chart.Tiny
+open Bank Mesh Phase Schur N18.Interpolation.LabelLaw.Ball.Offers
+
+
+namespace Arch
+open Pole N18.Radial.TinyNative.Delta
+
+
+
+namespace Light
+open Arch.ShadePay
+open Arch.Directed TinyNative.Delta.Quick Fleet Cap.FastCheck Downwind
+
+theorem shade_ok {Q : Scenario} {g : Base} {r : TinyNative.Delta.Rates} {P : Route}
+    {U M W : Cells} {n m : ℕ} {z credit beta : Values} {ss : List Rank.Segment}
+    {s : ℝ} {ps : List Patch}
+    (h : Setup g Q.T) (k : Prepared r Q) (ok : usable P = true)
+    (hn : ∀ i j, 0 ≤ Bank.both s ps i j) (hm : Measurable Q.f)
+    (raw : ∀ i j, Bank.both s ps i j ≤ actual U i j)
+    (full : ∀ i j, Bank.both s ps i j ≤ actual M i j)
+    (mix : ∀ i j, Orbit.averaged (Bank.both s ps) i j ≤ actual W i j)
+    (hc : shadeCheck ⟨U,M,boardDesk W g r P⟩ credit n m z beta ss = true) :
+    ∀ A, Obstruction (Bank.both s ps) Q.f A → False := by
+  let p₀ := initialPay U g P
+  let H := (Lee.board U W).read
+  let p := p₀.funded (contract H credit)
+  let bs := Lumen.retained Native.table r g p (corridors P)
+  let xs := bs.map Quick.pack
+  let zs := Quick.runPeel Pole.tariff W n (seed Wing.capacity) xs
+  let ts := (corridors P).flatMap Corridor.parcels
+  let cap := TinyNative.Delta.cost Pole.tariff W (fastStock (seed Wing.capacity) zs)
+  rw [shadeCheck_eq,shadeSlow,precompute_eq] at hc
+  change (TinyNative.Cap.allowed Native.table M && TinyNative.Cap.allowed Native.table W &&
+    TinyNative.Cap.allowed Native.table H && every (fun i => decide (0 ≤ TinyNative.Delta.entry credit i)) &&
+    p.check && xs.all Clip.ok && ts.all (Lee.guard Native.table r g p cap) &&
+    Upfront.valid H Pole.tariff credit (zs.map Clip.decode) m z beta ss) = true at hc
+  simp only [Bool.and_eq_true] at hc
+  obtain ⟨⟨⟨⟨⟨⟨⟨f,a⟩,f'⟩,h₀⟩,b⟩,c⟩,q⟩,e⟩ := hc
+  obtain ⟨hs,hu,_⟩ := allowed_ok a
+  obtain ⟨_,_,jb⟩ := allowed_ok f
+  obtain ⟨rs,ru,_⟩ := allowed_ok f'
+  obtain ⟨hv,hx,he⟩ := packed c
+  have hf : Fits W (actual W) := fun _ _ => rfl
+  have rf : Fits H (actual H) := fun _ _ => rfl
+  have hm' : ∀ i j, Downwind.rule (Bank.both s ps) i j ≤ actual H i j :=
+    Downwind.bound_price raw mix
+  have rk (i j) := (rule_nn hn i j).trans (hm' i j)
+  intro A hA
+  have h' := ShadePay.deduct h ok raw full jb
+    (fun _ _ => add_comm _ _) hn hA
+  have old := Downwind.transfer hn hs mix h'
+  have hl (i : Axis) : 0 ≤ vector credit i :=
+    Rat.cast_nonneg.mpr (of_decide_eq_true (every_ok h₀ i))
+  have hg := Directed.funded_cross old ru rk rs rf hl
+  have v : Covered (Arch.Directed.net Q p) (A \ omitted Q.T g P) (xs.map Clip.decode) := by
+    unfold xs
+    rw [he]
+    exact active_covered h k ok b hv h'.meas (fun _ hy => hy.2)
+  have kept := Fleet.sparse v hx hg hu hs hf (seed_ok hg) n
+  have e' := Downwind.final_price kept (sound_peel hx W (seed Wing.capacity) n) hg hu hs hf
+  have w := Downwind.windward h k ok b hv h'.meas (fun _ hy => hy.2) q e'
+  obtain ⟨B,sub,hB⟩ := Downwind.crop hm hn rs hm' h' w
+  exact Directed.funded_finish (Downwind.restrict_cover kept sub) hl e hB ru rk rs rf
+    (Arch.Directed.net_meas hm _)
+
+end Light
+end Arch
+
+
+end Chart.Tiny
+end
+end N18.Interpolation.LabelLaw.Ball
