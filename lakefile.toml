@@ -12,3 +12,6 @@ name = "N18"
 
 [[lean_lib]]
 name = "N18Main"
+
+[[lean_lib]]
+name = "N18Kernel"

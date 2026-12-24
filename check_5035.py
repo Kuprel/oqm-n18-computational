@@ -15,7 +15,7 @@ import posixpath
 import re
 import sys
 
-BAD = re.compile(r"\b(sorry|admit|unsafe|implemented_by|extern|csimp|skipKernelTC|debug\.\w+)\b|^\s*axiom\b", re.M)
+BAD = re.compile(r"\b(sorry|admit|axiom|unsafe|implemented_by|extern|csimp|skipKernelTC|debug\.\w+)\b")
 READS = re.compile(r'\binclude_(?:str|bytes)\s+"([^"]+)"')
 STATED = re.compile(r"theorem done\b[^\n]*?:\s*[\w.]*Done\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)")
 COVERS = ("N18.Radial.ChartLatitudeDescentG", "N18.Radial.ChartLatitudeDescentF", "N18.Radial.ChartLatitudeDescentE", "N18.Radial.ChartLatitudeDescentC")

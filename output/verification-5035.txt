@@ -1,5 +1,5 @@
 N18 verification record for 5035/10000 <= p <= 1
-23 December 2026
+23 December 2026. The axiom audit and the static check were repeated on 24 December.
 Lean and Mathlib v4.33.0
 
 AXIOM AUDIT (AuditMain.lean)
@@ -24,6 +24,13 @@ N18.not_question_iff_5035_witness: 3 standard axioms, 16331 native_decide checks
 N18.fifty_seven_hundredths_projective: 3 standard axioms, 90 native_decide checks, no others
 N18.fifty_nine_hundredths_projective: 3 standard axioms, 0 native_decide checks, no others
 N18.three_fifths_projective: 3 standard axioms, 0 native_decide checks, no others
+
+The audit goes through every axiom. Each native_decide axiom must have the name that native_decide gives
+and must say that a closed decidable check is true. As a control, an axiom of type False with such a name
+was refused.
+
+RANGE WITHOUT NATIVE_DECIDE (N18Kernel.lean, not one of the 19,384 modules below)
+'N18.one_bit_from_59_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 KERNEL REPLAY
 Each run rebuilt the environment in Lean's kernel from the stored declarations of the modules listed
